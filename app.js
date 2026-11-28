@@ -43,15 +43,6 @@ const products = [
     image: "assets/makeup/dolce-gabbana-compact-powder.jpg"
   },
   {
-    brand: "PATRICK TA",
-    name: "Blush Duo",
-    description: "ثنائي بلاشر لإضافة لون وحيوية إلى الخدود.",
-    price: 230,
-    suggested: true,
-    category: "makeup",
-    image: "assets/makeup/patrick-ta-blush-duo.jpg"
-  },
-  {
   brand: "NARS",
   name: "Powder Blush",
   description: "بلاشر بودرة لإضافة لون طبيعي للخدود.",
