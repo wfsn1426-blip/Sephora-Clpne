@@ -237,14 +237,7 @@ shades: diorSkinGlowLabels.map(
 ].map((shade, index) => ({
   id: `nars-natural-radiant-${index + 1}`,
   ...shade,
-
-  swatchHex: narsNaturalRadiantSwatches[shade.code] || "#D8CBB9",
-  color: narsNaturalRadiantSwatches[shade.code] || "#D8CBB9",
-
-  swatchImage: null,
-  sourceStatus: "official-brand-page",
-  verificationNote:
-    "Shade swatch color is a visual approximation."
+  sourceStatus: "official-brand-page"
 })),
 
   source: {
