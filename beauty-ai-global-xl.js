@@ -946,9 +946,6 @@ function getConcealerSwatchColor(depth, undertone, code, name) {
   } else if (u.includes("warm")) {
     hue = 38;
     saturation = 48;
-  } else if (u.includes("olive")) {
-  hue = 30;
-  saturation = 32;
   } else if (u.includes("neutral")) {
     hue = 28;
     saturation = 35;
