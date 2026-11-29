@@ -922,40 +922,40 @@ function getConcealerSwatchColor(depth, undertone, code, name) {
   const d = (depth || "").toLowerCase();
   const u = (undertone || "").toLowerCase();
 
-  // تحديد عمق اللون
-  let lightness = 82;
+  // Base skin depth
+  let lightness = 80;
 
-  if (d.includes("very light")) lightness = 84;
+  if (d.includes("very light")) lightness = 88;
   else if (d.includes("very fair")) lightness = 86;
-  else if (d.includes("fair")) lightness = 81;
-  else if (d.includes("light to medium")) lightness = 70;
-  else if (d.includes("light")) lightness = 76;
+  else if (d.includes("fair")) lightness = 82;
+  else if (d.includes("light to medium")) lightness = 73;
+  else if (d.includes("light")) lightness = 77;
   else if (d.includes("medium-deep to deep")) lightness = 48;
   else if (d.includes("medium to medium-deep")) lightness = 56;
   else if (d.includes("medium-deep")) lightness = 51;
-  else if (d.includes("medium to deep")) lightness = 52;
-  else if (d.includes("medium")) lightness = 62;
+  else if (d.includes("medium to deep")) lightness = 50;
+  else if (d.includes("medium")) lightness = 63;
   else if (d.includes("deep")) lightness = 38;
 
-  // اختلاف الأندرتون
+  // Undertone
   let hue = 30;
-  let saturation = 30;
+  let saturation = 38;
 
   if (u.includes("cool")) {
-    hue = 18;
-    saturation = 34;
+    hue = 15;
+    saturation = 42;
   } else if (u.includes("warm")) {
-    hue = 36;
-    saturation = 38;
+    hue = 38;
+    saturation = 48;
   } else if (u.includes("olive")) {
-    hue = 48;
-    saturation = 27;
+    hue = 52;
+    saturation = 38;
   } else if (u.includes("neutral")) {
     hue = 28;
-    saturation = 30;
+    saturation = 35;
   }
 
-  // اختلاف بسيط لكل درجة حتى لا تتكرر الألوان
+  // Unique variation for each shade
   const seed = `${code || ""}-${name || ""}`;
   let hash = 0;
 
@@ -963,12 +963,23 @@ function getConcealerSwatchColor(depth, undertone, code, name) {
     hash = seed.charCodeAt(i) + ((hash << 5) - hash);
   }
 
-  const variation = (Math.abs(hash) % 7) - 3;
+  const variation = Math.abs(hash);
 
-  lightness += variation * 0.7;
-  saturation += variation * 0.5;
+  // More visible differences between shades
+  const lightVariation = ((variation % 13) - 6);
+  const hueVariation = ((variation % 17) - 8);
+  const saturationVariation = ((variation % 15) - 7);
 
-  // تحويل HSL إلى HEX
+  lightness += lightVariation;
+  hue += hueVariation;
+  saturation += saturationVariation;
+
+  // Keep values within valid limits
+  lightness = Math.max(25, Math.min(94, lightness));
+  saturation = Math.max(20, Math.min(65, saturation));
+  hue = ((hue % 360) + 360) % 360;
+
+  // HSL to HEX
   function hslToHex(h, s, l) {
     s /= 100;
     l /= 100;
@@ -979,7 +990,10 @@ function getConcealerSwatchColor(depth, undertone, code, name) {
     const f = (n) =>
       Math.round(
         255 *
-        (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))
+        (l - a * Math.max(
+          -1,
+          Math.min(k(n) - 3, Math.min(9 - k(n), 1))
+        ))
       )
       .toString(16)
       .padStart(2, "0");
