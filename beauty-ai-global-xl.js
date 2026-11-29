@@ -26,7 +26,6 @@ export const BEAUTY_AI_TAXONOMY = {
     "cool",
     "neutral",
     "warm",
-    "olive",
     "peach",
     "golden",
     "red",
