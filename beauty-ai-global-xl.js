@@ -921,37 +921,56 @@ function getConcealerSwatchColor(depth, undertone, code, name) {
   const d = (depth || "").toLowerCase();
   const u = (undertone || "").toLowerCase();
 
-  // Base skin depth
-  let lightness = 80;
+  // Realistic skin depth levels
+  let lightness = 65;
 
-  if (d.includes("very light")) lightness = 88;
+  if (d.includes("very light")) lightness = 89;
   else if (d.includes("very fair")) lightness = 86;
-  else if (d.includes("fair")) lightness = 82;
-  else if (d.includes("light to medium")) lightness = 73;
-  else if (d.includes("light")) lightness = 77;
-  else if (d.includes("medium-deep to deep")) lightness = 48;
+  else if (d.includes("fair to light")) lightness = 81;
+  else if (d.includes("fair")) lightness = 83;
+  else if (d.includes("light medium")) lightness = 73;
+  else if (d.includes("light to medium")) lightness = 72;
+  else if (d.includes("light+")) lightness = 75;
+  else if (d.includes("light")) lightness = 78;
+  else if (d.includes("medium to tan")) lightness = 57;
+  else if (d.includes("medium tan")) lightness = 59;
+  else if (d.includes("medium deep")) lightness = 55;
+  else if (d.includes("medium-deep to deep")) lightness = 49;
   else if (d.includes("medium to medium-deep")) lightness = 56;
   else if (d.includes("medium-deep")) lightness = 51;
-  else if (d.includes("medium to deep")) lightness = 50;
-  else if (d.includes("medium")) lightness = 63;
-  else if (d.includes("deep")) lightness = 38;
+  else if (d.includes("medium")) lightness = 65;
+  else if (d.includes("tan to deep")) lightness = 47;
+  else if (d.includes("tan")) lightness = 51;
+  else if (d.includes("deeper")) lightness = 41;
+  else if (d.includes("rich deep")) lightness = 38;
+  else if (d.includes("very deep")) lightness = 34;
+  else if (d.includes("deep")) lightness = 42;
 
-  // Undertone
+  // Natural skin undertones - no green shades
   let hue = 30;
-  let saturation = 38;
+  let saturation = 35;
 
   if (u.includes("cool")) {
-    hue = 15;
+    hue = 23;
+    saturation = 32;
+  } else if (u.includes("peach")) {
+    hue = 29;
+    saturation = 40;
+  } else if (u.includes("golden")) {
+    hue = 35;
     saturation = 42;
-  } else if (u.includes("warm")) {
-    hue = 38;
-    saturation = 48;
+  } else if (u.includes("warm") || u.includes("olive")) {
+    hue = 32;
+    saturation = 38;
   } else if (u.includes("neutral")) {
-    hue = 28;
-    saturation = 35;
+    hue = 29;
+    saturation = 30;
+  } else if (u.includes("red")) {
+    hue = 22;
+    saturation = 40;
   }
 
-  // Unique variation for each shade
+  // Small shade variation only
   const seed = `${code || ""}-${name || ""}`;
   let hash = 0;
 
@@ -959,42 +978,51 @@ function getConcealerSwatchColor(depth, undertone, code, name) {
     hash = seed.charCodeAt(i) + ((hash << 5) - hash);
   }
 
-  const variation = Math.abs(hash);
+  const variation = (Math.abs(hash) % 5) - 2;
 
-  // More visible differences between shades
-  const lightVariation = ((variation % 13) - 6);
-  const hueVariation = ((variation % 17) - 8);
-  const saturationVariation = ((variation % 15) - 7);
+  lightness += variation * 1.2;
+  saturation += variation * 1.5;
 
-  lightness += lightVariation;
-  hue += hueVariation;
-  saturation += saturationVariation;
+  lightness = Math.max(30, Math.min(92, lightness));
+  saturation = Math.max(20, Math.min(48, saturation));
 
-  // Keep values within valid limits
-  lightness = Math.max(25, Math.min(94, lightness));
-  saturation = Math.max(20, Math.min(65, saturation));
-  hue = ((hue % 360) + 360) % 360;
-
-  // HSL to HEX
+  // Correct HSL to HEX conversion
   function hslToHex(h, s, l) {
+    h /= 360;
     s /= 100;
     l /= 100;
 
-    const k = (n) => (n + h / 30) % 12;
-    const a = s * Math.min(l, 1 - l);
+    const hueToRGB = (p, q, t) => {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * 6 * (2 / 3 - t);
+      return p;
+    };
 
-    const f = (n) =>
-      Math.round(
-        255 *
-        (l - a * Math.max(
-          -1,
-          Math.min(k(n) - 3, Math.min(9 - k(n), 1))
-        ))
-      )
-      .toString(16)
-      .padStart(2, "0");
+    let r, g, b;
 
-    return `#${f(0)}${f(8)}${f(4)}`;
+    if (s === 0) {
+      r = g = b = l;
+    } else {
+      const q = l < 0.5
+        ? l * (1 + s)
+        : l + s - l * s;
+
+      const p = 2 * l - q;
+
+      r = hueToRGB(p, q, h + 1 / 3);
+      g = hueToRGB(p, q, h);
+      b = hueToRGB(p, q, h - 1 / 3);
+    }
+
+    const toHex = (value) =>
+      Math.round(value * 255)
+        .toString(16)
+        .padStart(2, "0");
+
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
   }
 
   return hslToHex(hue, saturation, lightness);
