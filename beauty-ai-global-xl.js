@@ -137,8 +137,8 @@ function normalizeUndertone(label) {
   }
 
   if (value.includes("warm olive")) {
-    return "olive";
-  }
+  return "warm";
+ }
 
   if (value.includes("warm peach")) {
     return "peach";
