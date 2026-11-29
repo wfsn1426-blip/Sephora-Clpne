@@ -993,6 +993,13 @@ function getConcealerSwatchColor(depth, undertone, code, name) {
 function makeConcealerShade(
   id, code, name, depth, undertone
 ) {
+  const swatchHex = getConcealerSwatchColor(
+    depth,
+    undertone,
+    code,
+    name
+  );
+
   return {
     id,
     code,
@@ -1002,13 +1009,8 @@ function makeConcealerShade(
     officialUndertone: undertone || "unknown",
     normalizedUndertone: undertone || "unknown",
 
-    // لون السواتش
-    swatchColor: getConcealerSwatchColor(
-      depth,
-      undertone,
-      code,
-      name
-    ),
+    swatchHex: swatchHex,
+    color: swatchHex,
 
     sourceStatus: "official-brand-page"
   };
